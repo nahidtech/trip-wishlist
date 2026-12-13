@@ -1,3 +1,4 @@
+import { useLanguage } from '../lib/i18n.jsx';
 import React from 'react';
 import Icon from './Icon.jsx';
 import RequestForm from './RequestForm.jsx';
@@ -24,30 +25,30 @@ const steps = [
 ];
 
 export default function PublicPage({ onOpenDashboard }) {
+  const { t, language, setLanguage } = useLanguage();
   return (
     <>
       <main>
         <section className="hero-shell">
           <div className="hero-inner">
             <div className="hero-copy">
-              <div className="hero-eyebrow"><span className="pulse-dot" /> MIFAT INDIA TRIP · TEAM WISHLIST</div>
-              <h1>A little something <em>from India?</em></h1>
+              <div className="hero-eyebrow"><span className="pulse-dot" /> {t("MIFAT INDIA TRIP · TEAM WISHLIST")}</div>
+              <h1>{t("A little something")} <em>{t("from India?")}</em></h1>
               <p className="hero-description">
-                Your colleague is heading to India. Got something on your wishlist?
-                Drop it here so nothing gets lost in a hundred chat messages.
+                {t("Your colleague is heading to India. Got something on your wishlist? Drop it here so nothing gets lost in a hundred chat messages.")}
               </p>
 
               <div className="hero-pills">
-                <span><Icon name="check" size={15} /> Takes a minute</span>
-                <span><Icon name="check" size={15} /> No login needed</span>
-                <span><Icon name="check" size={15} /> Private requests</span>
+                <span><Icon name="check" size={15} /> {t("Takes a minute")}</span>
+                <span><Icon name="check" size={15} /> {t("No login needed")}</span>
+                <span><Icon name="check" size={15} /> {t("Private requests")}</span>
               </div>
 
               <div className="hero-stamp" aria-hidden="true">
                 <div className="stamp-icon"><Icon name="plane" size={30} /></div>
                 <div>
-                  <span className="stamp-title">GOOD THINGS TRAVEL</span>
-                  <span className="stamp-copy">A thoughtful little favor, made simple.</span>
+                  <span className="stamp-title">{t("GOOD THINGS TRAVEL")}</span>
+                  <span className="stamp-copy">{t("A thoughtful little favor, made simple.")}</span>
                 </div>
                 <Icon name="sparkles" size={24} className="stamp-sparkle" />
               </div>
@@ -61,10 +62,10 @@ export default function PublicPage({ onOpenDashboard }) {
         <section className="how-section" aria-labelledby="how-title">
           <div className="section-heading">
             <div>
-              <span className="section-kicker">EASY AS 1, 2, 3</span>
-              <h2 id="how-title">One list. Zero confusion.</h2>
+              <span className="section-kicker">{t("EASY AS 1, 2, 3")}</span>
+              <h2 id="how-title">{t("One list. Zero confusion.")}</h2>
             </div>
-            <p>Built for the small favors that make big trips feel even better.</p>
+            <p>{t("Built for the small favors that make big trips feel even better.")}</p>
           </div>
           <div className="step-grid">
             {steps.map((step) => (
@@ -73,8 +74,8 @@ export default function PublicPage({ onOpenDashboard }) {
                   <span className="step-number">{step.number}</span>
                   <div className="step-icon"><Icon name={step.icon} size={24} /></div>
                 </div>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
+                <h3>{t(step.title)}</h3>
+                <p>{t(step.description)}</p>
               </article>
             ))}
           </div>
@@ -82,12 +83,12 @@ export default function PublicPage({ onOpenDashboard }) {
 
         <section className="footer-cta">
           <div>
-            <span className="section-kicker">FOR THE TRAVELER</span>
-            <h2>All requests. One organized view.</h2>
-            <p>Check the wishlist, keep track of what you found, and export the list.</p>
+            <span className="section-kicker">{t("FOR THE TRAVELER")}</span>
+            <h2>{t("All requests. One organized view.")}</h2>
+            <p>{t("Check the wishlist, keep track of what you found, and export the list.")}</p>
           </div>
           <button className="outline-button" type="button" onClick={onOpenDashboard}>
-            Open traveler dashboard <Icon name="arrow" size={18} />
+            {t("Open traveler dashboard")} <Icon name="arrow" size={18} />
           </button>
         </section>
       </main>

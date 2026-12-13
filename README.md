@@ -155,3 +155,7 @@ india-trip-requests/
         ├── supabase.js
         └── utils.js
 ```
+
+## Language support
+
+Bangla is the default language on first visit. Use the EN / Bangla control in the header to switch languages. The preference is saved locally in the browser. Hind Siliguri is loaded from Google Fonts for Bangla; existing English typography is retained. The database values and CSV export format remain unchanged. User-entered content is not automatically translated.

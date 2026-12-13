@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -330,3 +331,12 @@ h1, h2, h3 { font-family: 'Manrope', 'Segoe UI', Arial, sans-serif; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Language-specific typography and compact language control. */
+html[lang="bn"] body, html[lang="bn"] h1, html[lang="bn"] h2, html[lang="bn"] h3 { font-family: 'Hind Siliguri', 'DM Sans', sans-serif; letter-spacing: normal; }
+html[lang="bn"] .hero-eyebrow, html[lang="bn"] .section-kicker, html[lang="bn"] .form-label, html[lang="bn"] .stamp-title, html[lang="bn"] .login-art-badge, html[lang="bn"] .login-art-footer { letter-spacing: normal; }
+.main-nav button.language-toggle { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; gap: 4px; white-space: nowrap; }
+.language-toggle [lang="bn"] { font-family: 'Hind Siliguri', sans-serif; }
+html[lang="bn"] .language-toggle [lang="bn"], html[lang="en"] .language-toggle [lang="en"] { color: #153c35; text-decoration: underline; }
+@media (max-width: 520px) { .main-nav button.language-toggle { padding: 7px 5px; } .main-nav { gap: 6px; } .nav-dashboard svg { display: none; } }
+html[lang="bn"] .destination-tag strong { font-family: 'Hind Siliguri', sans-serif; }

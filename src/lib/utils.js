@@ -8,9 +8,9 @@ export const STATUSES = [
 export const statusLabel = (value) =>
   STATUSES.find((status) => status.value === value)?.label ?? value;
 
-export function formatDate(value) {
+export function formatDate(value, language = 'en') {
   if (!value) return '—';
-  return new Intl.DateTimeFormat('en-BD', {
+  return new Intl.DateTimeFormat(language === 'bn' ? 'bn-BD' : 'en-BD', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -19,9 +19,9 @@ export function formatDate(value) {
   }).format(new Date(value));
 }
 
-export function formatMoney(value) {
-  if (value === null || value === undefined || value === '') return 'Not specified';
-  return `৳${new Intl.NumberFormat('en-BD', {
+export function formatMoney(value, language = 'en') {
+  if (value === null || value === undefined || value === '') return language === 'bn' ? 'উল্লেখ নেই' : 'Not specified';
+  return `৳${new Intl.NumberFormat(language === 'bn' ? 'bn-BD' : 'en-BD', {
     maximumFractionDigits: 2,
   }).format(Number(value))}`;
 }

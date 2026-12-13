@@ -1,3 +1,4 @@
+import { useLanguage } from '../lib/i18n.jsx';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { downloadCsv, formatDate, formatMoney, STATUSES, statusLabel } from '../lib/utils.js';
@@ -27,26 +28,29 @@ async function fetchAllRequests() {
 }
 
 function StatusBadge({ status }) {
-  return <span className={`status-badge status-${status}`}><span className="status-dot" />{statusLabel(status)}</span>;
+  const { t, language, setLanguage } = useLanguage();
+  return <span className={`status-badge status-${status}`}><span className="status-dot" />{t(statusLabel(status))}</span>;
 }
 
 function StatusSelect({ value, onChange, disabled }) {
+  const { t, language, setLanguage } = useLanguage();
   return (
     <select
       className="status-select"
-      aria-label="Update request status"
+      aria-label={t("Update request status")}
       value={value}
       onChange={(event) => onChange(event.target.value)}
       disabled={disabled}
     >
       {STATUSES.map((status) => (
-        <option key={status.value} value={status.value}>{status.label}</option>
+        <option key={status.value} value={status.value}>{t(status.label)}</option>
       ))}
     </select>
   );
 }
 
 function RequestCard({ request, onChangeStatus, busy }) {
+  const { t, language, setLanguage } = useLanguage();
   return (
     <article className="mobile-request-card">
       <div className="mobile-card-top">
@@ -54,19 +58,19 @@ function RequestCard({ request, onChangeStatus, busy }) {
           <div className="requester-avatar">{request.requester_name?.charAt(0).toUpperCase()}</div>
           <div className="request-card-identity">
             <strong>{request.requester_name}</strong>
-            <small>{request.department || 'Team member'}</small>
+            <small>{request.department || t("Team member")}</small>
           </div>
         </div>
         <StatusBadge status={request.status} />
       </div>
       <h3>{request.item_name}</h3>
-      <p className="request-meta">Qty {request.quantity} · {formatMoney(request.estimated_budget)}</p>
+      <p className="request-meta">{t("Qty")} {request.quantity} · {formatMoney(request.estimated_budget, language)}</p>
       {request.notes && <p className="request-notes">{request.notes}</p>}
       {request.phone && <a className="phone-link" href={`tel:${request.phone.replace(/[^+\d]/g, '')}`}>{request.phone}</a>}
       <div className="mobile-card-bottom">
         <div>
-          {request.priority === 'high' && <span className="priority-pill">High priority</span>}
-          <small>{formatDate(request.created_at)}</small>
+          {request.priority === 'high' && <span className="priority-pill">{t("High priority")}</span>}
+          <small>{formatDate(request.created_at, language)}</small>
         </div>
         <StatusSelect value={request.status} onChange={(status) => onChangeStatus(request.id, status)} disabled={busy} />
       </div>
@@ -75,6 +79,7 @@ function RequestCard({ request, onChangeStatus, busy }) {
 }
 
 export default function TravelerDashboard({ user, onSignOut }) {
+  const { t, language, setLanguage } = useLanguage();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -136,7 +141,7 @@ export default function TravelerDashboard({ user, onSignOut }) {
       setRequests((current) => current.map((request) => (
         request.id === data.id ? { ...request, status: data.status, updated_at: data.updated_at } : request
       )));
-      setNotice(`Marked "${previous.item_name}" as ${statusLabel(status).toLowerCase()}.`);
+      setNotice({ item: previous.item_name, status });
     } catch (updateError) {
       console.error('Unable to update request:', updateError);
       setError('Could not update the status. Please refresh and try again.');
@@ -149,45 +154,45 @@ export default function TravelerDashboard({ user, onSignOut }) {
     <main className="dashboard-page">
       <div className="dashboard-topbar">
         <div className="dashboard-user"><span className="user-circle"><Icon name="user" size={18} /></span><span>{user.email}</span></div>
-        <button className="quiet-button" type="button" onClick={onSignOut}><Icon name="logout" size={17} /> Sign out</button>
+        <button className="quiet-button" type="button" onClick={onSignOut}><Icon name="logout" size={17} /> {t("Sign out")}</button>
       </div>
 
       <div className="dashboard-heading">
         <div>
-          <div className="section-kicker"><span className="pulse-dot green" /> TRAVELER WORKSPACE</div>
-          <h1>Your trip, <span>organized.</span></h1>
-          <p>Here's everything your team asked for. Stay on top of each item with one click.</p>
+          <div className="section-kicker"><span className="pulse-dot green" /> {t("TRAVELER WORKSPACE")}</div>
+          <h1>{t("Your trip,")} <span>{t("organized.")}</span></h1>
+          <p>{t("Here's everything your team asked for. Stay on top of each item with one click.")}</p>
         </div>
-        <div className="destination-tag"><Icon name="pin" size={18} /><span>DESTINATION<strong>India</strong></span></div>
+        <div className="destination-tag"><Icon name="pin" size={18} /><span>{t("DESTINATION")}<strong>{t("India")}</strong></span></div>
       </div>
 
       <div className="stats-grid">
-        <div className="stat-card"><div className="stat-icon all"><Icon name="clipboard" size={22} /></div><span>Total requests</span><strong>{totals.all}</strong><small>All submitted items</small></div>
-        <div className="stat-card"><div className="stat-icon pending"><Icon name="clock" size={22} /></div><span>Pending</span><strong>{totals.pending}</strong><small>Yet to be reviewed</small></div>
-        <div className="stat-card"><div className="stat-icon purchased"><Icon name="package" size={22} /></div><span>Purchased</span><strong>{totals.purchased}</strong><small>Items already found</small></div>
-        <div className="stat-card"><div className="stat-icon delivered"><Icon name="checkCircle" size={22} /></div><span>Delivered</span><strong>{totals.delivered}</strong><small>Back with their owners</small></div>
+        <div className="stat-card"><div className="stat-icon all"><Icon name="clipboard" size={22} /></div><span>{t("Total requests")}</span><strong>{totals.all}</strong><small>{t("All submitted items")}</small></div>
+        <div className="stat-card"><div className="stat-icon pending"><Icon name="clock" size={22} /></div><span>{t("Pending")}</span><strong>{totals.pending}</strong><small>{t("Yet to be reviewed")}</small></div>
+        <div className="stat-card"><div className="stat-icon purchased"><Icon name="package" size={22} /></div><span>{t("Purchased")}</span><strong>{totals.purchased}</strong><small>{t("Items already found")}</small></div>
+        <div className="stat-card"><div className="stat-icon delivered"><Icon name="checkCircle" size={22} /></div><span>{t("Delivered")}</span><strong>{totals.delivered}</strong><small>{t("Back with their owners")}</small></div>
       </div>
 
       <section className="request-list-panel" aria-labelledby="request-list-title">
         <div className="list-panel-head">
           <div>
-            <span className="section-kicker">THE MASTER LIST</span>
-            <h2 id="request-list-title">All requests <span className="count-badge">{totals.all}</span></h2>
-            <p>Review the details and update the status as you shop.</p>
+            <span className="section-kicker">{t("THE MASTER LIST")}</span>
+            <h2 id="request-list-title">{t("All requests")} <span className="count-badge">{totals.all}</span></h2>
+            <p>{t("Review the details and update the status as you shop.")}</p>
           </div>
           <div className="panel-actions">
             <button className="secondary-button" type="button" onClick={() => loadRequests(true)} disabled={loading || refreshing}>
-              <Icon name="refresh" size={17} className={refreshing ? 'spinning' : ''} /> Refresh
+              <Icon name="refresh" size={17} className={refreshing ? 'spinning' : ''} /> {t("Refresh")}
             </button>
             <button className="secondary-button export-button" type="button" disabled={!filtered.length} onClick={() => downloadCsv(filtered)}>
-              <Icon name="download" size={17} /> Export CSV
+              <Icon name="download" size={17} /> {t("Export CSV")}
             </button>
           </div>
         </div>
 
         <div className="list-controls">
-          <div className="search-field"><Icon name="search" size={19} /><input aria-label="Search requests" placeholder="Search names, items, or departments..." value={search} onChange={(event) => setSearch(event.target.value)} /></div>
-          <div className="filter-tabs" role="group" aria-label="Filter by status">
+          <div className="search-field"><Icon name="search" size={19} /><input aria-label={t("Search requests")} placeholder={t("Search names, items, or departments...")} value={search} onChange={(event) => setSearch(event.target.value)} /></div>
+          <div className="filter-tabs" role="group" aria-label={t("Filter by status")}>
             {[{ value: 'all', label: 'All' }, ...STATUSES].map((status) => (
               <button
                 type="button"
@@ -195,35 +200,35 @@ export default function TravelerDashboard({ user, onSignOut }) {
                 className={filter === status.value ? 'active' : ''}
                 onClick={() => setFilter(status.value)}
               >
-                {status.label}
+                {t(status.label)}
               </button>
             ))}
           </div>
         </div>
 
-        {error && <div className="dashboard-message error" role="alert">{error}</div>}
-        {notice && <div className="dashboard-message success" role="status"><Icon name="checkCircle" size={17} /> {notice}</div>}
+        {error && <div className="dashboard-message error" role="alert">{t(error)}</div>}
+        {notice && <div className="dashboard-message success" role="status"><Icon name="checkCircle" size={17} /> {language === 'bn' ? `“${notice.item}” — ${t(statusLabel(notice.status))} হিসেবে চিহ্নিত হয়েছে।` : `Marked "${notice.item}" as ${statusLabel(notice.status).toLowerCase()}.`}</div>}
 
         {loading ? (
-          <div className="list-empty"><div className="loading-spinner" /><p>Loading your requests...</p></div>
+          <div className="list-empty"><div className="loading-spinner" /><p>{t("Loading your requests...")}</p></div>
         ) : filtered.length === 0 ? (
-          <div className="list-empty"><div className="empty-illustration"><Icon name="package" size={38} /></div><h3>No requests found</h3><p>{requests.length ? 'Try a different search or status filter.' : 'When teammates submit items, they will appear here.'}</p></div>
+          <div className="list-empty"><div className="empty-illustration"><Icon name="package" size={38} /></div><h3>{t("No requests found")}</h3><p>{requests.length ? t("Try a different search or status filter.") : t("When teammates submit items, they will appear here.")}</p></div>
         ) : (
           <>
             <div className="table-scroll">
               <table className="request-table">
-                <thead><tr><th>Item requested</th><th>Requested by</th><th>Quantity / budget</th><th>Submitted</th><th>Status</th><th>Update status</th></tr></thead>
+                <thead><tr><th>{t("Item requested")}</th><th>{t("Requested by")}</th><th>{t("Quantity / budget")}</th><th>{t("Submitted")}</th><th>{t("Status")}</th><th>{t("Update status")}</th></tr></thead>
                 <tbody>
                   {filtered.map((request) => (
                     <tr key={request.id}>
                       <td className="item-cell">
                         <strong>{request.item_name}</strong>
-                        {request.priority === 'high' && <span className="priority-pill">High priority</span>}
+                        {request.priority === 'high' && <span className="priority-pill">{t("High priority")}</span>}
                         {request.notes && <span className="item-note" title={request.notes}>{request.notes}</span>}
                       </td>
-                      <td><strong className="table-name">{request.requester_name}</strong><span className="table-muted">{request.department || 'Team member'}</span>{request.phone && <a href={`tel:${request.phone.replace(/[^+\d]/g, '')}`} className="phone-link">{request.phone}</a>}</td>
-                      <td><strong className="quantity-value">{request.quantity} {request.quantity === 1 ? 'item' : 'items'}</strong><span className="table-muted">{formatMoney(request.estimated_budget)}</span></td>
-                      <td className="date-cell">{formatDate(request.created_at)}</td>
+                      <td><strong className="table-name">{request.requester_name}</strong><span className="table-muted">{request.department || t("Team member")}</span>{request.phone && <a href={`tel:${request.phone.replace(/[^+\d]/g, '')}`} className="phone-link">{request.phone}</a>}</td>
+                      <td><strong className="quantity-value">{request.quantity} {request.quantity === 1 ? t("item") : t("items")}</strong><span className="table-muted">{formatMoney(request.estimated_budget, language)}</span></td>
+                      <td className="date-cell">{formatDate(request.created_at, language)}</td>
                       <td><StatusBadge status={request.status} /></td>
                       <td><StatusSelect value={request.status} onChange={(status) => updateStatus(request.id, status)} disabled={busyId === request.id} /></td>
                     </tr>
@@ -238,7 +243,7 @@ export default function TravelerDashboard({ user, onSignOut }) {
             </div>
           </>
         )}
-        <div className="table-footer">Showing {filtered.length} of {totals.all} requests <span>{totals.unavailable} marked not available</span></div>
+        <div className="table-footer">{t("Showing")} {filtered.length} {t("of")} {totals.all} {t("requests")} <span>{totals.unavailable} {t("marked not available")}</span></div>
       </section>
     </main>
   );

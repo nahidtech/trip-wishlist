@@ -1,3 +1,4 @@
+import { useLanguage } from './lib/i18n.jsx';
 import React, { useEffect, useState } from 'react';
 import PublicPage from './components/PublicPage.jsx';
 import TravelerPortal from './components/TravelerPortal.jsx';
@@ -11,6 +12,7 @@ function currentView() {
 }
 
 export default function App() {
+  const { t, language, setLanguage } = useLanguage();
   const [view, setView] = useState(currentView);
   const [session, setSession] = useState(null);
 
@@ -48,13 +50,14 @@ export default function App() {
     <div className="site-root">
       <header className="site-header">
         <div className="header-container">
-          <button type="button" className="brand-button" onClick={() => navigate('request')} aria-label="CarryList home">
+          <button type="button" className="brand-button" onClick={() => navigate('request')} aria-label={t("CarryList home")}>
             <span className="brand-mark"><Icon name="plane" size={20} strokeWidth={2} /></span>
             <span>carry<span className="brand-accent">list</span><span className="brand-dot">.</span></span>
           </button>
-          <nav className="main-nav" aria-label="Main navigation">
-            <button type="button" className={view === 'request' ? 'nav-active' : ''} onClick={() => navigate('request')}>Make a request</button>
-            <button type="button" className={`nav-dashboard ${view === 'dashboard' ? 'nav-active' : ''}`} onClick={() => navigate('dashboard')}><Icon name="lock" size={15} /> <span>Traveler dashboard</span> <Icon name="arrowUp" size={15} /></button>
+          <nav className="main-nav" aria-label={t("Main navigation")}>
+            <button type="button" className={view === 'request' ? 'nav-active' : ''} onClick={() => navigate('request')}>{t("Make a request")}</button>
+            <button type="button" className={`nav-dashboard ${view === 'dashboard' ? 'nav-active' : ''}`} onClick={() => navigate('dashboard')}><Icon name="lock" size={15} /> <span>{t("Traveler dashboard")}</span> <Icon name="arrowUp" size={15} /></button>
+            <button type="button" className="language-toggle" onClick={() => setLanguage(language === 'bn' ? 'en' : 'bn')} aria-label={language === 'bn' ? 'Switch to English' : 'Switch to Bangla'}><span lang="en">EN</span><span aria-hidden="true">/</span><span lang="bn">বাংলা</span></button>
           </nav>
         </div>
       </header>
@@ -65,7 +68,7 @@ export default function App() {
         <TravelerPortal session={session} />
       )}
 
-      <footer className="site-footer"><div className="footer-inner"><span><Icon name="heart" size={16} /> Made for the little things that matter.</span><span>CarryList · India Trip Requests</span></div></footer>
+      <footer className="site-footer"><div className="footer-inner"><span><Icon name="heart" size={16} /> {t("Made for the little things that matter.")}</span><span>{t("CarryList · India Trip Requests")}</span></div></footer>
     </div>
   );
 }
